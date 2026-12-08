@@ -5,6 +5,7 @@ import { z } from "zod";
 interface Env {
 	OPENAI_API_KEY: string;
 	VECTOR_STORE_ID: string;
+	SOPHIA_ACCESS_KEY: string;
 }
 
 function createServer(env: Env) {
@@ -127,6 +128,12 @@ function createServer(env: Env) {
 
 export default {
 	fetch(request: Request, env: Env, ctx: ExecutionContext) {
+		const accessKey = request.headers.get("X-SOPHIA-Key");
+
+		if (!env.SOPHIA_ACCESS_KEY || accessKey !== env.SOPHIA_ACCESS_KEY) {
+			return new Response("Unauthorized", { status: 401 });
+		}
+
 		const handler = createMcpHandler(() => createServer(env));
 		return handler(request, env, ctx);
 	},
